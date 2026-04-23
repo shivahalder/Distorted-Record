@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distorted Records — Bold News & Sounds</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --red:     #E8002D;
+            --red2:    #FF1744;
+            --purple:  #7B2FBE;
+            --purple2: #9C3FDE;
+            --black:   #0C0C0C;
+            --dark:    #111111;
+            --dark2:   #181818;
+            --mid:     #222222;
+            --border:  #2A2A2A;
+            --text:    #F0F0F0;
+            --text2:   #AAAAAA;
+            --muted:   #555555;
+            --white:   #FFFFFF;
+
+            --bg:      var(--black);
+            --surface: var(--dark);
+            --card:    var(--dark2);
+        }
+        [data-theme="light"] {
+            --bg:      #F2F2EE;
+            --surface: #FFFFFF;
+            --card:    #FAFAFA;
+            --border:  #E0E0E0;
+            --text:    #0C0C0C;
+            --text2:   #555555;
+            --muted:   #999999;
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        a { color: inherit; text-decoration: none; }
+        img { max-width: 100%; height: auto; display: block; }
+        button { font-family: inherit; cursor: pointer; }
+
+        /* ─── SCROLL PROGRESS ─────────────────────────────────── */
+        #progress {
+            position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+            background: linear-gradient(90deg, var(--red), var(--purple));
+            z-index: 9999; transition: width .1s linear; pointer-events: none;
+        }
+
+        /* ─── HEADER ──────────────────────────────────────────── */
+        .site-header {
+            position: sticky; top: 0; z-index: 500;
+            background: #080808;
+            border-bottom: 2px solid var(--red);
+        }
+        .header-primary {
+            display: flex; align-items: stretch;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo-block {
+            background: var(--red);
+            padding: 18px 30px;
+            display: flex; align-items: center;
+            flex-shrink: 0;
+            position: relative; overflow: hidden;
+            text-decoration: none;
+        }
+        .logo-block::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 55%, rgba(123,47,190,.5) 100%);
+            pointer-events: none;
+        }
+        .logo-block h1 {
+            font-family: 'Anton', sans-serif;
+            font-size: 2.9rem; line-height: .85;
+            letter-spacing: -2px; text-transform: uppercase; color: #fff;
+            text-shadow: 4px 4px 0 rgba(0,0,0,.35);
+            position: relative; z-index: 1;
+        }
+        .header-center {
+            flex: 1; display: flex; align-items: center;
+            padding: 0 28px;
+        }
+        .tagline {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem; letter-spacing: 3px;
+            color: var(--red2); text-transform: uppercase;
+        }
+        .header-actions {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0 18px; border-left: 1px solid var(--border);
+        }
+        .hdr-btn {
+            background: none; border: 1.5px solid var(--border);
+            color: var(--text2); padding: 7px 14px;
+            font-family: 'Bebas Neue'; font-size: 1rem;
+            letter-spacing: 1px; text-transform: uppercase;
+            transition: border-color .15s, color .15s;
+        }
+        .hdr-btn:hover { border-color: var(--red); color: var(--text); }
+        .hdr-btn-menu { display: none; }
+
+        /* NAV */
+        .site-nav {
+            display: flex; height: 44px; overflow-x: auto; scrollbar-width: none;
+        }
+        .site-nav::-webkit-scrollbar { display: none; }
+        .site-nav a {
+            display: flex; align-items: center; padding: 0 20px;
+            font-family: 'Bebas Neue'; font-size: 1.05rem; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--text2);
+            border-right: 1px solid var(--border); white-space: nowrap;
+            transition: color .15s, background .15s;
+        }
+        .site-nav a:hover { color: var(--white); background: #181818; }
+        .site-nav a.active { color: var(--red); }
+
+        /* TICKER */
+        .ticker {
+            height: 34px; background: var(--red);
+            display: none; align-items: center; overflow: hidden;
+        }
+        .ticker-badge {
+            height: 100%; padding: 0 16px; background: #000;
+            color: var(--red); font-family: 'Bebas Neue'; font-size: 1rem;
+            letter-spacing: 2px; display: flex; align-items: center; flex-shrink: 0;
+        }
+        .ticker-track {
+            display: inline-flex; white-space: nowrap;
+            animation: ticker-scroll 28s linear infinite;
+        }
+        .ticker-track:hover { animation-play-state: paused; }
+        .ticker-item {
+            color: #fff; font-family: 'Bebas Neue'; font-size: 1rem;
+            letter-spacing: 1px; padding-right: 48px;
+        }
+        .ticker-sep { color: rgba(255,255,255,.3); padding-right: 48px; }
+        @keyframes ticker-scroll { 0%{ transform:translateX(0) } 100%{ transform:translateX(-50%) } }
+
+        /* ─── HERO ARTICLE ────────────────────────────────────── */
+        .hero-article {
+            position: relative;
+            min-height: 520px; display: flex; align-items: flex-end;
+            overflow: hidden; background: var(--dark2);
+            border-bottom: 1px solid var(--border);
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background-size: cover; background-position: center;
+            filter: grayscale(75%) brightness(.4);
+            transform: scale(1.03);
+            transition: transform 7s ease, filter .6s;
+        }
+        .hero-article:hover .hero-bg {
+            transform: scale(1.06);
+            filter: grayscale(25%) brightness(.5);
+        }
+        .hero-gradient {
+            position: absolute; inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(12,12,12,.98) 0%,
+                rgba(12,12,12,.75) 35%,
+                rgba(12,12,12,.25) 65%,
+                transparent 100%
+            );
+        }
+        .hero-content {
+            position: relative; z-index: 2;
+            padding: 52px 48px; width: 100%; max-width: 900px;
+        }
+        .hero-no-image {
+            min-height: 400px;
+            background: linear-gradient(135deg, #100610 0%, var(--dark2) 60%);
+        }
+        .hero-no-image .hero-content { padding: 60px 48px; }
+
+        .cat-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; margin-bottom: 14px;
+            font-family: 'Bebas Neue'; font-size: .95rem; letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .cat-badge-dot { width: 6px; height: 6px; background: currentColor; flex-shrink: 0; }
+        .badge-headline { background: var(--red); color: #fff; }
+        .badge-news     { background: var(--mid); color: var(--text2); border: 1px solid var(--border); }
+        .badge-trending { background: var(--purple); color: #fff; }
+        .badge-featured { background: linear-gradient(135deg,var(--red),var(--purple)); color: #fff; }
+
+        .hero-title {
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(2.8rem, 6vw, 5rem);
+            line-height: .9; letter-spacing: -2px; text-transform: uppercase;
+            color: var(--white);
+            text-shadow: 0 4px 32px rgba(0,0,0,.6);
+            margin-bottom: 20px;
+        }
+        .hero-excerpt {
+            font-size: 1rem; color: rgba(240,240,240,.75);
+            line-height: 1.65; max-width: 560px; margin-bottom: 20px;
+        }
+        .hero-meta {
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+            font-size: .75rem; font-weight: 700; letter-spacing: .8px;
+            text-transform: uppercase; color: rgba(255,255,255,.5);
+        }
+        .meta-dot { color: rgba(255,255,255,.2); }
+
+        /* ─── MAIN GRID ───────────────────────────────────────── */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+        }
+        .articles-col { border-right: 1px solid var(--border); }
+
+        /* ─── SECTION LABEL ───────────────────────────────────── */
+        .section-label {
+            display: flex; align-items: center; gap: 0;
+            padding: 14px 32px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .section-label-text {
+            font-family: 'Bebas Neue'; font-size: 1rem; letter-spacing: 3px;
+            text-transform: uppercase; color: var(--text2);
+            padding-right: 16px; border-right: 2px solid var(--red);
+        }
+        .section-label-line {
+            flex: 1; height: 1px; background: var(--border); margin-left: 16px;
+        }
+
+        /* ─── ARTICLE CARD ────────────────────────────────────── */
+        .article-card {
+            display: flex; gap: 0;
+            border-bottom: 1px solid var(--border);
+            transition: background .15s;
+            position: relative;
+        }
+        .article-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+            background: linear-gradient(to bottom, var(--red), var(--purple));
+            opacity: 0; transition: opacity .25s;
+        }
+        .article-card:hover { background: var(--surface); }
+        .article-card:hover::before { opacity: 1; }
+        .article-card:last-child { border-bottom: none; }
+
+        .card-body { flex: 1; padding: 28px 30px 28px 34px; min-width: 0; }
+        .card-thumb-wrap {
+            width: 160px; flex-shrink: 0;
+            overflow: hidden; background: var(--mid);
+            border-left: 1px solid var(--border);
+        }
+        .card-thumb {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: grayscale(65%) brightness(.65);
+            transition: filter .4s, transform .4s;
+        }
+        .article-card:hover .card-thumb {
+            filter: grayscale(0%) brightness(.9);
+            transform: scale(1.04);
+        }
+
+        .card-tag { margin-bottom: 10px; }
+
+        .card-title {
+            font-family: 'Anton', sans-serif;
+            font-size: 1.75rem; line-height: .95; letter-spacing: -.5px;
+            text-transform: uppercase; color: var(--text);
+            margin-bottom: 10px; transition: color .15s;
+        }
+        .article-card:hover .card-title { color: var(--red); }
+
+        .card-excerpt {
+            font-size: .875rem; color: var(--text2); line-height: 1.65;
+            margin-bottom: 14px;
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        .card-meta {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            font-size: .7rem; font-weight: 700; letter-spacing: .6px;
+            text-transform: uppercase; color: var(--muted);
+        }
+        .card-meta .meta-dot { color: var(--border); }
+
+        .btn-share {
+            background: none; border: 1px solid var(--border);
+            color: var(--muted); padding: 3px 9px;
+            font-family: 'Bebas Neue'; font-size: .85rem; letter-spacing: 1px;
+            transition: border-color .15s, color .15s;
+        }
+        .btn-share:hover { border-color: var(--red); color: var(--red); }
+
+        /* ─── EMPTY STATE ─────────────────────────────────────── */
+        .empty-state {
+            padding: 80px 36px; text-align: center;
+        }
+        .empty-state h2 {
+            font-family: 'Anton'; font-size: 2.5rem; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--text2); margin-bottom: 12px;
+        }
+        .empty-state p { font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+        .empty-state code { color: var(--red); background: var(--card); padding: 2px 6px; }
+
+        /* ─── SIDEBAR ─────────────────────────────────────────── */
+        .sidebar { background: var(--surface); }
+
+        .sb-block { padding: 24px; border-bottom: 1px solid var(--border); }
+
+        .sb-heading {
+            font-family: 'Anton'; font-size: 1.1rem; letter-spacing: 3px;
+            text-transform: uppercase; color: var(--text); margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--red);
+        }
+
+        .trending-list { list-style: none; }
+        .trending-item {
+            display: flex; gap: 14px; align-items: flex-start;
+            padding: 12px 0; border-bottom: 1px solid var(--border);
+        }
+        .trending-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .trend-n {
+            font-family: 'Anton'; font-size: 1.8rem; color: var(--red);
+            line-height: 1; flex-shrink: 0; width: 30px;
+        }
+        .trend-title {
+            font-size: .82rem; font-weight: 600; line-height: 1.45;
+            color: var(--text); padding-top: 2px; transition: color .15s;
+        }
+        .trend-title:hover { color: var(--red); cursor: default; }
+
+        /* NEWSLETTER */
+        .nl-block { padding: 24px; border-bottom: 1px solid var(--border); }
+        .nl-title {
+            font-family: 'Anton'; font-size: 1.6rem; letter-spacing: 1px;
+            text-transform: uppercase; margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--red2), var(--purple2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .nl-sub { font-size: .8rem; color: var(--text2); margin-bottom: 14px; line-height: 1.55; }
+        .nl-input {
+            width: 100%; padding: 10px 12px;
+            background: var(--bg); border: 1.5px solid var(--border);
+            color: var(--text); font-family: 'Inter'; font-size: .85rem;
+            margin-bottom: 8px; outline: none; transition: border-color .15s;
+        }
+        .nl-input:focus { border-color: var(--red); }
+        ::placeholder { color: var(--muted); }
+        .nl-btn {
+            width: 100%; padding: 11px;
+            background: var(--red); border: none; color: #fff;
+            font-family: 'Bebas Neue'; font-size: 1.1rem; letter-spacing: 2px;
+            text-transform: uppercase; transition: background .15s;
+        }
+        .nl-btn:hover { background: var(--red2); }
+
+        /* ABOUT WIDGET */
+        .sb-about { padding: 24px; }
+        .about-dr {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, var(--red), var(--purple));
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Anton'; font-size: 1.15rem; color: #fff;
+            margin-bottom: 12px; flex-shrink: 0;
+        }
+        .about-text { font-size: .8rem; color: var(--text2); line-height: 1.65; }
+
+        /* ─── FOOTER ──────────────────────────────────────────── */
+        .site-footer {
+            background: #080808;
+            border-top: 3px solid var(--border);
+            display: grid; grid-template-columns: 1.3fr 1fr 1fr;
+            gap: 48px; padding: 52px 48px;
+        }
+        .footer-brand {}
+        .footer-logo {
+            font-family: 'Anton'; font-size: 2.5rem; line-height: .85;
+            letter-spacing: -1px; text-transform: uppercase; color: var(--white);
+            margin-bottom: 14px;
+        }
+        .footer-logo span { color: var(--red); }
+        .footer-desc { font-size: .8rem; color: #444; line-height: 1.7; max-width: 260px; }
+
+        .footer-col-title {
+            font-family: 'Bebas Neue'; font-size: 1rem; letter-spacing: 2.5px;
+            text-transform: uppercase; color: var(--muted);
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a {
+            font-size: .82rem; color: #444; transition: color .15s;
+        }
+        .footer-links a:hover { color: var(--red); }
+
+        .footer-bottom {
+            background: #060606;
+            border-top: 1px solid #111;
+            padding: 16px 48px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: .72rem; color: #333;
+        }
+        .footer-bottom a { color: var(--red); }
+
+        /* ─── FLOATING PLAYER ─────────────────────────────────── */
+        #player {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 400;
+            height: 62px; background: #060606;
+            border-top: 2px solid var(--red);
+            display: flex; align-items: center;
+            transform: translateY(100%);
+            transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+            box-shadow: 0 -8px 40px rgba(232,0,45,.2);
+        }
+        #player.up { transform: translateY(0); }
+        .pl-art {
+            width: 62px; height: 62px; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--red), var(--purple));
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Anton'; font-size: 1.1rem; color: #fff;
+        }
+        .pl-info { padding: 0 20px; flex: 1; min-width: 0; }
+        .pl-track { font-family: 'Bebas Neue'; font-size: 1.05rem; letter-spacing: 1px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pl-label { font-size: .62rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #444; margin-top: 2px; }
+        .pl-progress { flex: 1; max-width: 320px; padding: 0 24px; }
+        .pl-bar { height: 3px; background: #1A1A1A; cursor: pointer; position: relative; }
+        .pl-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--purple)); width: 30%; transition: width .2s; }
+        .pl-time { display: flex; justify-content: space-between; font-size: .62rem; color: #333; margin-top: 4px; }
+        .pl-controls { display: flex; }
+        .pl-btn {
+            width: 62px; height: 62px; background: none; border: none;
+            border-left: 1px solid #1A1A1A; color: #555; font-size: .9rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: color .15s, background .15s;
+            font-family: 'Bebas Neue'; letter-spacing: 0;
+        }
+        .pl-btn:hover { color: #fff; background: #111; }
+        .pl-btn.play { background: var(--red); color: #fff; }
+        .pl-btn.play:hover { background: var(--red2); }
+
+        /* ─── SCROLL TOP ──────────────────────────────────────── */
+        #scroll-top {
+            position: fixed; bottom: 74px; right: 22px; z-index: 300;
+            width: 42px; height: 42px; background: var(--red); border: none;
+            color: #fff; font-size: 1rem; display: none; align-items: center;
+            justify-content: center; cursor: pointer;
+            box-shadow: 0 4px 20px rgba(232,0,45,.35);
+            transition: transform .15s, opacity .15s;
+        }
+        #scroll-top.show { display: flex; }
+        #scroll-top:hover { transform: translateY(-4px); }
+
+        /* ─── MOBILE NAV ──────────────────────────────────────── */
+        .mob-nav {
+            display: none; position: fixed; inset: 0; z-index: 600;
+            background: #060606; flex-direction: column;
+            overflow-y: auto; padding-top: 62px;
+        }
+        .mob-nav.open { display: flex; }
+        .mob-nav a {
+            padding: 20px 28px; font-family: 'Anton'; font-size: 1.9rem;
+            letter-spacing: 1px; text-transform: uppercase;
+            color: var(--text2); border-bottom: 1px solid #111;
+            transition: color .15s, background .15s;
+        }
+        .mob-nav a:hover { color: var(--red); background: var(--dark); }
+        .mob-close {
+            position: absolute; top: 16px; right: 22px;
+            background: none; border: none; color: #444;
+            font-family: 'Bebas Neue'; font-size: 1.3rem; letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        /* ─── RESPONSIVE ──────────────────────────────────────── */
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .articles-col { border-right: none; }
+            .sidebar { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; }
+            .site-footer { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 780px) {
+            .header-center { display: none; }
+            .site-nav { display: none; }
+            .hdr-btn-menu { display: flex; align-items: center; }
+            .hero-content { padding: 36px 24px; }
+            .hero-title { font-size: 2.5rem; }
+            .card-thumb-wrap { width: 110px; }
+            .pl-progress { display: none; }
+            .sidebar { grid-template-columns: 1fr; }
+            .site-footer { grid-template-columns: 1fr; gap: 32px; padding: 36px 24px; }
+            .footer-bottom { padding: 14px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="progress"></div>
+
+    <!-- Mobile nav -->
+    <nav class="mob-nav" id="mobNav">
+        <button class="mob-close" onclick="closeMob()">CLOSE X</button>
+        <a href="index.html" onclick="closeMob()">Latest</a>
+        <a href="releases.html" onclick="closeMob()">Releases</a>
+        <a href="artists.html" onclick="closeMob()">Artists</a>
+        <a href="distortion.html" onclick="closeMob()">Distortion</a>
+        <a href="shop.html" onclick="closeMob()">Shop</a>
+        <a href="features.html" onclick="closeMob()">Features</a>
+        <a href="vault.html" onclick="closeMob()">Vault</a>
+        <a href="mag.html" onclick="closeMob()">Mag</a>
+    </nav>
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="header-primary">
+            <a class="logo-block" href="index.html">
+                <h1>DISTORTED<br>RECORDS</h1>
+            </a>
+            <div class="header-center">
+                <span class="tagline">Disturb the Silence</span>
+            </div>
+            <div class="header-actions">
+                <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">LIGHT</button>
+                <button class="hdr-btn hdr-btn-menu" onclick="openMob()">MENU</button>
+            </div>
+        </div>
+        <nav class="site-nav">
+            <a href="index.html" class="active">Latest</a>
+            <a href="releases.html">Releases</a>
+            <a href="artists.html">Artists</a>
+            <a href="distortion.html">Distortion</a>
+            <a href="shop.html">Shop</a>
+            <a href="features.html">Features</a>
+            <a href="vault.html">Vault</a>
+            <a href="mag.html">Mag</a>
+        </nav>
+        <div class="ticker" id="ticker">
+            <div class="ticker-badge">Trending</div>
+            <div style="overflow:hidden;flex:1;">
+                <div class="ticker-track" id="tickerTrack"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Rendered here -->
+    <div id="site-root"></div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-brand">
+            <div class="footer-logo">DISTORTED<br><span>RECORDS</span></div>
+            <p class="footer-desc">Bold news. Loud sounds. No filters. The signal for the underground since day one.</p>
+        </div>
+        <div>
+            <div class="footer-col-title">Navigate</div>
+            <ul class="footer-links">
+                <li><a href="index.html">Latest</a></li>
+                <li><a href="releases.html">Releases</a></li>
+                <li><a href="artists.html">Artists</a></li>
+                <li><a href="distortion.html">Distortion</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Explore</div>
+            <ul class="footer-links">
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="features.html">Features</a></li>
+                <li><a href="vault.html">Vault</a></li>
+                <li><a href="mag.html">Mag</a></li>
+            </ul>
+        </div>
+    </footer>
+    <div class="footer-bottom">
+        <span>DISTORTED RECORDS &copy; 2026</span>
+        <span>Admin panel: <code>node admin.js</code> &rarr; <a href="/admin">/admin</a></span>
+    </div>
+
+    <!-- Floating player -->
+    <div id="player">
+        <div class="pl-art">DR</div>
+        <div class="pl-info">
+            <div class="pl-track">DISTORTED RECORDS / LIVE SIGNAL</div>
+            <div class="pl-label">Now Streaming</div>
+        </div>
+        <div class="pl-progress">
+            <div class="pl-bar" id="plBar" onclick="seekPl(event)">
+                <div class="pl-fill" id="plFill"></div>
+            </div>
+            <div class="pl-time"><span>1:24</span><span>4:07</span></div>
+        </div>
+        <div class="pl-controls">
+            <button class="pl-btn" onclick="prevTrk()">|&lt;</button>
+            <button class="pl-btn play" id="plPlay" onclick="togglePl()">&#9654;</button>
+            <button class="pl-btn" onclick="nextTrk()">&gt;|</button>
+            <button class="pl-btn" onclick="hidePl()">X</button>
+        </div>
+    </div>
+
+    <button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">^</button>
+
+    <script>
+        /* THEME */
+        (function() {
+            const t = localStorage.getItem('dr-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+            document.addEventListener('DOMContentLoaded', () => {
+                const b = document.getElementById('themeBtn');
+                if (b) b.textContent = t === 'dark' ? 'LIGHT' : 'DARK';
+            });
+        })();
+        function toggleTheme() {
+            const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+            document.getElementById('themeBtn').textContent = dark ? 'DARK' : 'LIGHT';
+            localStorage.setItem('dr-theme', dark ? 'light' : 'dark');
+        }
+
+        /* MOBILE NAV */
+        function openMob() { document.getElementById('mobNav').classList.add('open'); document.body.style.overflow = 'hidden'; }
+        function closeMob() { document.getElementById('mobNav').classList.remove('open'); document.body.style.overflow = ''; }
+
+        /* SCROLL */
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('progress').style.width = (document.documentElement.scrollTop / h * 100) + '%';
+            document.getElementById('scroll-top').classList.toggle('show', document.documentElement.scrollTop > 400);
+        }, { passive: true });
+
+        /* PLAYER */
+        let _on = false, _iv;
+        function hidePl() { document.getElementById('player').classList.remove('up'); clearInterval(_iv); _on = false; document.getElementById('plPlay').innerHTML = '&#9654;'; }
+        function showPl() { document.getElementById('player').classList.add('up'); }
+        function togglePl() {
+            _on = !_on;
+            document.getElementById('plPlay').innerHTML = _on ? '||' : '&#9654;';
+            if (_on) {
+                let p = parseFloat(document.getElementById('plFill').style.width || '30');
+                _iv = setInterval(() => { p = (p + .04) % 100; document.getElementById('plFill').style.width = p + '%'; }, 100);
+            } else clearInterval(_iv);
+        }
+        function prevTrk() { document.getElementById('plFill').style.width = '2%'; }
+        function nextTrk() { document.getElementById('plFill').style.width = '2%'; }
+        function seekPl(e) {
+            const r = e.currentTarget.getBoundingClientRect();
+            document.getElementById('plFill').style.width = ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%';
+        }
+
+        /* SHARE */
+        function sharePost(title, btn) {
+            if (navigator.share) { navigator.share({ title, url: location.href }); return; }
+            navigator.clipboard.writeText(location.href).then(() => {
+                btn.textContent = 'COPIED'; btn.style.color = '#10b981';
+                setTimeout(() => { btn.textContent = 'SHARE'; btn.style.color = ''; }, 2000);
+            }).catch(() => {});
+        }
+
+        /* NEWSLETTER */
+        async function subscribe() {
+            const inp = document.getElementById('nlEmail');
+            if (!inp || !inp.value.includes('@')) { if (inp) inp.style.borderColor = 'var(--red)'; return; }
+            const btn = inp.nextElementSibling;
+            const orig = btn ? btn.textContent : '';
+            if (btn) btn.textContent = 'SENDING...';
+            try {
+                const r = await fetch('/api/subscribe', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: inp.value.trim() })
+                });
+                if (r.ok) {
+                    inp.closest('.nl-block').innerHTML = '<p style="font-family:Bebas Neue;font-size:1.3rem;letter-spacing:1px;color:var(--text);padding:8px 0;">YOU\'RE IN. STAY DISTORTED.</p>';
+                } else {
+                    if (btn) btn.textContent = orig;
+                    inp.style.borderColor = 'var(--red)';
+                }
+            } catch(e) { if (btn) btn.textContent = orig; }
+        }
+
+        /* HELPERS */
+        function esc(s) { return (s || '').replace(/'/g, "\\'").replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function readTime(html) { return Math.max(1, Math.ceil((html || '').replace(/<[^>]+>/g,'').split(' ').length / 200)); }
+        function fmtDate(d) { return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+        function excerpt(html, len) { return (html || '').replace(/<[^>]+>/g,'').slice(0, len); }
+        function tagClass(type) { return type === 'headline' ? 'badge-headline' : type === 'trending' ? 'badge-trending' : 'badge-news'; }
+        function tagLabel(type) { return type === 'headline' ? 'Headline' : type === 'trending' ? 'Trending' : 'Article'; }
+
+        /* RENDER */
+        function render(posts) {
+            const root    = document.getElementById('site-root');
+            const trending = posts.filter(p => p.type === 'trending');
+            const main     = posts.filter(p => p.type !== 'trending');
+            const featured = main.find(p => p.type === 'headline') || main[0];
+            const rest     = main.filter(p => p !== featured);
+
+            /* Ticker */
+            if (trending.length) {
+                document.getElementById('ticker').style.display = 'flex';
+                const items = trending.map(p =>
+                    `<span class="ticker-item">${esc(p.title)}</span><span class="ticker-sep">/</span>`
+                ).join('');
+                document.getElementById('tickerTrack').innerHTML = items + items;
+            }
+
+            let html = '';
+
+            /* ── Hero ── */
+            if (featured) {
+                const ex   = excerpt(featured.content, 200);
+                const date = fmtDate(featured.date);
+                const rt   = readTime(featured.content);
+                const tc   = tagClass(featured.type);
+                const tl   = featured.type === 'headline' ? 'HEADLINE' : 'FEATURED';
+
+                html += `<div class="hero-article ${featured.image ? '' : 'hero-no-image'}">`;
+                if (featured.image) {
+                    html += `<div class="hero-bg" style="background-image:url('${featured.image}')"></div>`;
+                    html += `<div class="hero-gradient"></div>`;
+                }
+                html += `<div class="hero-content">
+                    <div class="cat-badge ${tc}"><span class="cat-badge-dot"></span>${tl}</div>
+                    <h1 class="hero-title">${featured.title}</h1>
+                    ${ex ? `<p class="hero-excerpt">${ex}</p>` : ''}
+                    <div class="hero-meta">
+                        <span>${date}</span>
+                        <span class="meta-dot">·</span>
+                        <span>${rt} MIN READ</span>
+                        <button class="btn-share" onclick="sharePost('${esc(featured.title)}',this)">SHARE</button>
+                    </div>
+                </div></div>`;
+            }
+
+            /* ── Article cards + sidebar ── */
+            html += `<div class="main-grid">`;
+
+            /* Articles column */
+            html += `<div class="articles-col">`;
+            if (rest.length > 0) {
+                html += `<div class="section-label"><span class="section-label-text">Latest Stories</span><div class="section-label-line"></div></div>`;
+                rest.forEach(p => {
+                    const ex   = excerpt(p.content, 130);
+                    const date = fmtDate(p.date);
+                    const rt   = readTime(p.content);
+                    const tc   = tagClass(p.type);
+                    const tl   = tagLabel(p.type);
+                    html += `<div class="article-card">
+                        <div class="card-body">
+                            <div class="card-tag"><span class="cat-badge ${tc}"><span class="cat-badge-dot"></span>${tl}</span></div>
+                            <h2 class="card-title">${p.title}</h2>
+                            ${ex ? `<p class="card-excerpt">${ex}</p>` : ''}
+                            <div class="card-meta">
+                                <span>${date}</span>
+                                <span class="meta-dot">·</span>
+                                <span>${rt} MIN READ</span>
+                                <button class="btn-share" onclick="sharePost('${esc(p.title)}',this)">SHARE</button>
+                            </div>
+                        </div>
+                        ${p.image ? `<div class="card-thumb-wrap"><img class="card-thumb" src="${p.image}" alt="${esc(p.title)}" loading="lazy"></div>` : ''}
+                    </div>`;
+                });
+            } else if (!featured) {
+                html += `<div style="min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;position:relative;overflow:hidden;">
+                    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(232,0,45,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,0,45,.03) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;"></div>
+                    <div style="display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);padding:8px 18px;margin-bottom:28px;font-family:'Bebas Neue';font-size:1rem;letter-spacing:2px;color:var(--text2);position:relative;z-index:2;">
+                        <span style="width:7px;height:7px;background:var(--red);display:inline-block;animation:dr-pulse 1.5s ease-in-out infinite;"></span>SIGNAL INCOMING
+                    </div>
+                    <h2 style="font-family:'Anton';font-size:clamp(3rem,7vw,5rem);line-height:.9;letter-spacing:-2px;text-transform:uppercase;color:var(--text);margin-bottom:14px;position:relative;z-index:2;">Content<br>Coming Soon</h2>
+                    <p style="font-size:1rem;color:var(--text2);max-width:420px;line-height:1.65;position:relative;z-index:2;">The first stories are being loaded. Check back soon — this signal is about to get loud.</p>
+                    <style>@keyframes dr-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}</style>
+                </div>`;
+            }
+            html += `</div>`;
+
+            /* Sidebar */
+            let sb = '';
+            if (trending.length) {
+                sb += `<div class="sb-block">
+                    <div class="sb-heading">Trending Now</div>
+                    <ul class="trending-list">
+                        ${trending.map((p, i) => `<li class="trending-item">
+                            <span class="trend-n">${String(i+1).padStart(2,'0')}</span>
+                            <span class="trend-title">${p.title}</span>
+                        </li>`).join('')}
+                    </ul>
+                </div>`;
+            }
+            sb += `<div class="nl-block">
+                <div class="nl-title">Stay Distorted</div>
+                <p class="nl-sub">Join the signal. No filters. No noise. No corporate.</p>
+                <input class="nl-input" type="email" id="nlEmail" placeholder="your@email.com">
+                <button class="nl-btn" onclick="subscribe()">Subscribe Now</button>
+            </div>
+            <div class="sb-about">
+                <div class="about-dr">DR</div>
+                <p class="about-text">Distorted Records covers underground music, bold features, and raw culture with zero compromise.</p>
+            </div>`;
+            html += `<aside class="sidebar">${sb}</aside>`;
+
+            html += `</div>`;
+
+            root.innerHTML = html;
+            setTimeout(showPl, 3500);
+        }
+
+        /* LOAD */
+        (async function() {
+            try {
+                if (typeof window.__POSTS__ !== 'undefined') {
+                    render(window.__POSTS__);
+                } else {
+                    const r = await fetch('posts.json');
+                    if (!r.ok) throw new Error('posts.json ' + r.status);
+                    render(await r.json());
+                }
+            } catch(e) {
+                document.getElementById('site-root').innerHTML = `<div class="empty-state">
+                    <h2>Server Not Running</h2>
+                    <p style="margin-bottom:8px;color:var(--muted);">${e.message}</p>
+                    <p>Run <code>node admin.js</code> then visit <a href="http://localhost:3000" style="color:var(--red);">http://localhost:3000</a></p>
+                </div>`;
+            }
+        })();
+    </script>
+</body>
+</html>

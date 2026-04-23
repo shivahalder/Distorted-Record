@@ -1,0 +1,14 @@
+{
+  "name": "distorted-records",
+  "version": "1.0.0",
+  "description": "Distorted Records — Bold News & Sounds",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "admin.js",
+  "scripts": {
+    "start": "node admin.js",
+    "dev": "node admin.js"
+  },
+  "dependencies": {}
+}

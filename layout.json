@@ -1,0 +1,7 @@
+[
+  { "id": "header", "type": "Header", "visible": true },
+  { "id": "marquee", "type": "Trending Marquee", "visible": true },
+  { "id": "hero", "type": "Main Hero Image", "visible": true, "url": "" },
+  { "id": "news", "type": "News Articles", "visible": true },
+  { "id": "newsletter", "type": "Newsletter Sign-up", "visible": true }
+]

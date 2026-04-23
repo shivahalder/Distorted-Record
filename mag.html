@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAG — Distorted Records</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --red: #E8002D; --red2: #FF1744;
+            --purple: #7B2FBE; --purple2: #9C3FDE;
+            --black: #0C0C0C; --dark: #111111; --dark2: #181818; --mid: #222222;
+            --border: #2A2A2A; --text: #F0F0F0; --text2: #AAAAAA; --muted: #555555;
+            --accent-a: #E8002D; --accent-b: #7B2FBE;
+            --bg: var(--black); --surface: var(--dark);
+        }
+        [data-theme="light"] {
+            --bg: #F2F2EE; --surface: #fff; --border: #E0E0E0;
+            --text: #0C0C0C; --text2: #555; --muted: #999;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        a { color: inherit; text-decoration: none; }
+        img { max-width: 100%; height: auto; display: block; }
+        button { font-family: inherit; cursor: pointer; }
+
+        #progress { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, var(--accent-a), var(--accent-b)); z-index: 9999; transition: width .1s linear; pointer-events: none; }
+
+        /* HEADER */
+        .site-header { position: sticky; top: 0; z-index: 500; background: #080808; border-bottom: 2px solid var(--accent-a); }
+        .header-primary { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
+        .logo-block { background: var(--red); padding: 18px 30px; display: flex; align-items: center; flex-shrink: 0; position: relative; overflow: hidden; text-decoration: none; }
+        .logo-block::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 55%, rgba(123,47,190,.5) 100%); pointer-events: none; }
+        .logo-block h1 { font-family: 'Anton', sans-serif; font-size: 2.9rem; line-height: .85; letter-spacing: -2px; text-transform: uppercase; color: #fff; text-shadow: 4px 4px 0 rgba(0,0,0,.35); position: relative; z-index: 1; }
+        .header-center { flex: 1; display: flex; align-items: center; padding: 0 28px; }
+        .tagline-txt { font-family: 'Bebas Neue'; font-size: 1.4rem; letter-spacing: 3px; color: var(--red2); text-transform: uppercase; }
+        .header-actions { display: flex; align-items: center; gap: 8px; padding: 0 18px; border-left: 1px solid var(--border); }
+        .hdr-btn { background: none; border: 1.5px solid var(--border); color: var(--text2); padding: 7px 14px; font-family: 'Bebas Neue'; font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; transition: border-color .15s, color .15s; }
+        .hdr-btn:hover { border-color: var(--red); color: var(--text); }
+        .hdr-btn-menu { display: none; }
+        .site-nav { display: flex; height: 44px; overflow-x: auto; scrollbar-width: none; }
+        .site-nav::-webkit-scrollbar { display: none; }
+        .site-nav-link { display: flex; align-items: center; padding: 0 20px; font-family: 'Bebas Neue'; font-size: 1.05rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text2); border-right: 1px solid var(--border); white-space: nowrap; transition: color .15s, background .15s; }
+        .site-nav-link:hover { color: #fff; background: #181818; }
+        .site-nav-link.active { color: var(--accent-a); }
+
+        /* MARQUEE */
+        .marquee-bar { height: 36px; background: var(--dark); border-bottom: 1px solid var(--border); display: flex; align-items: center; overflow: hidden; }
+        .marquee-inner { display: inline-flex; white-space: nowrap; animation: mq 30s linear infinite; }
+        .marquee-inner:hover { animation-play-state: paused; }
+        .marquee-item { font-family: 'Bebas Neue'; font-size: 1rem; letter-spacing: 2px; color: var(--text2); padding-right: 56px; }
+        .marquee-item b { color: var(--accent-a); }
+        @keyframes mq { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+        /* PAGE BANNER */
+        .page-banner {
+            background: var(--dark);
+            border-bottom: 1px solid var(--border);
+            padding: 64px 48px 56px;
+            position: relative; overflow: hidden;
+            display: flex; align-items: flex-end; gap: 0;
+        }
+        .page-banner::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+            background: linear-gradient(to bottom, var(--accent-a), var(--accent-b));
+        }
+        .page-banner-bg {
+            position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+            font-family: 'Anton'; font-size: 14rem; line-height: 1;
+            color: var(--accent-a); opacity: .03; pointer-events: none;
+            letter-spacing: -4px; text-transform: uppercase;
+        }
+        .page-banner-inner { position: relative; z-index: 2; padding-left: 32px; }
+        .page-banner-label { font-size: .7rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+        .page-banner-title {
+            font-family: 'Anton'; font-size: clamp(4rem, 9vw, 7.5rem);
+            line-height: .85; letter-spacing: -3px; text-transform: uppercase;
+            background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+        }
+        .page-banner-sub { font-family: 'Bebas Neue'; font-size: 1.4rem; letter-spacing: 2px; color: var(--text2); }
+
+        /* COMING SOON */
+        .coming-soon {
+            min-height: 55vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 80px 40px;
+            background: var(--bg);
+            position: relative; overflow: hidden;
+        }
+        .cs-grid-bg {
+            position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(232,0,45,.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(232,0,45,.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .cs-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--dark); border: 1px solid var(--border);
+            padding: 8px 18px; margin-bottom: 32px;
+            font-family: 'Bebas Neue'; font-size: 1rem; letter-spacing: 2px;
+            color: var(--text2); position: relative; z-index: 2;
+        }
+        .cs-badge-dot { width: 7px; height: 7px; background: var(--accent-a); animation: pulse 1.5s ease-in-out infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+        .cs-title {
+            font-family: 'Anton'; font-size: clamp(3rem, 7vw, 5.5rem);
+            line-height: .9; letter-spacing: -2px; text-transform: uppercase;
+            color: var(--text); margin-bottom: 16px;
+            position: relative; z-index: 2;
+        }
+        .cs-sub {
+            font-size: 1rem; color: var(--text2); max-width: 480px;
+            line-height: 1.6; margin-bottom: 32px;
+            position: relative; z-index: 2;
+        }
+        .cs-cta {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+            color: #fff; padding: 14px 32px;
+            font-family: 'Bebas Neue'; font-size: 1.2rem; letter-spacing: 2px;
+            border: none; text-decoration: none;
+            position: relative; z-index: 2;
+            transition: opacity .15s, transform .15s;
+        }
+        .cs-cta:hover { opacity: .85; transform: translateY(-2px); }
+
+        /* NEWSLETTER */
+        .nl-section {
+            background: var(--dark); border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 60px 48px; text-align: center;
+        }
+        .nl-title {
+            font-family: 'Anton'; font-size: 3rem; letter-spacing: -1px;
+            text-transform: uppercase; margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .nl-sub { font-size: .9rem; color: var(--text2); margin-bottom: 24px; }
+        .nl-form { display: flex; gap: 0; max-width: 480px; margin: 0 auto; }
+        .nl-input { flex: 1; padding: 12px 16px; background: var(--bg); border: 1.5px solid var(--border); border-right: none; color: var(--text); font-family: 'Inter'; font-size: .9rem; outline: none; transition: border-color .15s; }
+        .nl-input:focus { border-color: var(--accent-a); }
+        ::placeholder { color: var(--muted); }
+        .nl-btn { padding: 12px 28px; background: var(--accent-a); border: none; color: #fff; font-family: 'Bebas Neue'; font-size: 1.15rem; letter-spacing: 1.5px; cursor: pointer; white-space: nowrap; transition: background .15s; }
+        .nl-btn:hover { background: var(--red2); }
+
+        /* FOOTER */
+        .site-footer { background: #080808; border-top: 3px solid var(--border); display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 48px; padding: 52px 48px; }
+        .footer-logo { font-family: 'Anton'; font-size: 2.5rem; line-height: .85; letter-spacing: -1px; text-transform: uppercase; color: #fff; margin-bottom: 14px; }
+        .footer-logo span { color: var(--red); }
+        .footer-desc { font-size: .8rem; color: #444; line-height: 1.7; max-width: 260px; }
+        .footer-col-title { font-family: 'Bebas Neue'; font-size: 1rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a { font-size: .82rem; color: #444; transition: color .15s; }
+        .footer-links a:hover { color: var(--red); }
+        .footer-bottom { background: #060606; border-top: 1px solid #111; padding: 16px 48px; display: flex; justify-content: space-between; align-items: center; font-size: .72rem; color: #333; }
+        .footer-bottom a { color: var(--red); }
+
+        /* MOBILE NAV */
+        .mob-nav { display: none; position: fixed; inset: 0; z-index: 600; background: #060606; flex-direction: column; overflow-y: auto; padding-top: 62px; }
+        .mob-nav.open { display: flex; }
+        .mob-nav a { padding: 20px 28px; font-family: 'Anton'; font-size: 1.9rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text2); border-bottom: 1px solid #111; transition: color .15s; }
+        .mob-nav a:hover { color: var(--accent-a); }
+        .mob-close { position: absolute; top: 16px; right: 22px; background: none; border: none; color: #444; font-family: 'Bebas Neue'; font-size: 1.3rem; letter-spacing: 1px; cursor: pointer; }
+
+        #scroll-top { position: fixed; bottom: 22px; right: 22px; z-index: 300; width: 42px; height: 42px; background: var(--accent-a); border: none; color: #fff; font-size: 1rem; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 20px rgba(232,0,45,.35); transition: transform .15s; }
+        #scroll-top.show { display: flex; }
+        #scroll-top:hover { transform: translateY(-4px); }
+
+        @media (max-width: 1024px) { .site-footer { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 768px) {
+            .header-center { display: none; }
+            .hdr-btn-menu { display: flex; align-items: center; }
+            .page-banner { padding: 44px 24px 40px; }
+            .site-footer { grid-template-columns: 1fr; gap: 28px; padding: 36px 24px; }
+            .footer-bottom { padding: 14px 24px; }
+            .nl-section { padding: 48px 24px; }
+            .nl-form { flex-direction: column; }
+            .nl-input { border-right: 1.5px solid var(--border); border-bottom: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="progress"></div>
+
+    <nav class="mob-nav" id="mobNav">
+        <button class="mob-close" onclick="closeMob()">CLOSE X</button>
+        <a href="index.html" onclick="closeMob()">Latest</a>
+        <a href="releases.html" onclick="closeMob()">Releases</a>
+        <a href="artists.html" onclick="closeMob()">Artists</a>
+        <a href="distortion.html" onclick="closeMob()">Distortion</a>
+        <a href="shop.html" onclick="closeMob()">Shop</a>
+        <a href="features.html" onclick="closeMob()">Features</a>
+        <a href="vault.html" onclick="closeMob()">Vault</a>
+        <a href="mag.html" onclick="closeMob()">Mag</a>
+    </nav>
+
+    <header class="site-header">
+        <div class="header-primary">
+            <a class="logo-block" href="index.html">
+                <h1>DISTORTED<br>RECORDS</h1>
+            </a>
+            <div class="header-center">
+                <span class="tagline-txt">Disturb the Silence</span>
+            </div>
+            <div class="header-actions">
+                <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">LIGHT</button>
+                <button class="hdr-btn hdr-btn-menu" onclick="openMob()">MENU</button>
+            </div>
+        </div>
+        <nav class="site-nav">
+            <a href="index.html" class="site-nav-link">Latest</a>
+            <a href="releases.html" class="site-nav-link">Releases</a>
+            <a href="artists.html" class="site-nav-link">Artists</a>
+            <a href="distortion.html" class="site-nav-link">Distortion</a>
+            <a href="shop.html" class="site-nav-link">Shop</a>
+            <a href="features.html" class="site-nav-link">Features</a>
+            <a href="vault.html" class="site-nav-link">Vault</a>
+            <a href="mag.html" class="site-nav-link active">Mag</a>
+        </nav>
+    </header>
+
+    <div class="marquee-bar">
+        <div class="marquee-inner" style="padding-left:24px;">
+            <span class="marquee-item"><b>DISTORTED RECORDS</b> &mdash; The Magazine. The Movement.</span>
+            <span class="marquee-item"><b>NEW DROPS</b> &mdash; Check releases for the latest</span>
+            <span class="marquee-item"><b>STAY LOUD</b> &mdash; Turn it up. Break the silence.</span>
+            <span class="marquee-item"><b>DISTORTED RECORDS</b> &mdash; The Magazine. The Movement.</span>
+            <span class="marquee-item"><b>NEW DROPS</b> &mdash; Check releases for the latest</span>
+            <span class="marquee-item"><b>STAY LOUD</b> &mdash; Turn it up. Break the silence.</span>
+        </div>
+    </div>
+
+    <div class="page-banner">
+        <div class="page-banner-bg">MAG</div>
+        <div class="page-banner-inner">
+            <div class="page-banner-label">Distorted Records /</div>
+            <div class="page-banner-title">MAG</div>
+            <div class="page-banner-sub">The Magazine. The Movement.</div>
+        </div>
+    </div>
+
+    <div class="coming-soon">
+        <div class="cs-grid-bg"></div>
+        <div class="cs-badge"><span class="cs-badge-dot"></span> COMING SOON</div>
+        <h2 class="cs-title">Building<br>Something Loud</h2>
+        <p class="cs-sub">The Mag section is being assembled. Check back soon — it's going to be worth the wait.</p>
+        <a href="index.html" class="cs-cta">Back to Latest &rarr;</a>
+    </div>
+
+    <div class="nl-section">
+        <div class="nl-title">Stay Distorted</div>
+        <p class="nl-sub">Get notified when Mag drops. No spam — just signal.</p>
+        <div class="nl-form">
+            <input class="nl-input" type="email" id="nlEmail" placeholder="your@email.com">
+            <button class="nl-btn" onclick="subscribe()">Subscribe</button>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div>
+            <div class="footer-logo">DISTORTED<br><span>RECORDS</span></div>
+            <p class="footer-desc">Bold news. Loud sounds. No filters. The signal for the underground since day one.</p>
+        </div>
+        <div>
+            <div class="footer-col-title">Navigate</div>
+            <ul class="footer-links">
+                <li><a href="index.html">Latest</a></li>
+                <li><a href="releases.html">Releases</a></li>
+                <li><a href="artists.html">Artists</a></li>
+                <li><a href="distortion.html">Distortion</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Explore</div>
+            <ul class="footer-links">
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="features.html">Features</a></li>
+                <li><a href="vault.html">Vault</a></li>
+                <li><a href="mag.html">Mag</a></li>
+            </ul>
+        </div>
+    </footer>
+    <div class="footer-bottom">
+        <span>DISTORTED RECORDS &copy; 2026</span>
+        <span>Admin: <code>node admin.js</code> &rarr; <a href="/admin">/admin</a></span>
+    </div>
+
+    <button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">^</button>
+
+    <script>
+        (function() {
+            const t = localStorage.getItem('dr-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+            document.addEventListener('DOMContentLoaded', () => {
+                const b = document.getElementById('themeBtn');
+                if (b) b.textContent = t === 'dark' ? 'LIGHT' : 'DARK';
+            });
+        })();
+        function toggleTheme() {
+            const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+            document.getElementById('themeBtn').textContent = dark ? 'DARK' : 'LIGHT';
+            localStorage.setItem('dr-theme', dark ? 'light' : 'dark');
+        }
+        function openMob() { document.getElementById('mobNav').classList.add('open'); document.body.style.overflow = 'hidden'; }
+        function closeMob() { document.getElementById('mobNav').classList.remove('open'); document.body.style.overflow = ''; }
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('progress').style.width = (document.documentElement.scrollTop / h * 100) + '%';
+            document.getElementById('scroll-top').classList.toggle('show', document.documentElement.scrollTop > 300);
+        }, { passive: true });
+        function subscribe() {
+            const inp = document.getElementById('nlEmail');
+            if (!inp || !inp.value.includes('@')) { if (inp) inp.style.borderColor = 'var(--accent-a)'; return; }
+            inp.closest('.nl-form').outerHTML = '<p style="font-family:Bebas Neue;font-size:1.3rem;letter-spacing:1px;color:#fff;margin-top:12px;">YOU'RE IN. STAY DISTORTED.</p>';
+        }
+    </script>
+</body>
+</html>
